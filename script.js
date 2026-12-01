@@ -1350,16 +1350,24 @@ const dataVencimento = [
 
 
 
+
 tx.set(ref, {
   nome,
+
+  layout:
+    document.getElementById("layoutNovo").value,
+
   whatsappResponsavel: whatsappSalao,
+
   plano: "teste",
   inicioPlano: hoje,
   vencimentoPlano: dataVencimento,
   ativo: true,
-  criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+
+  criadoEm:
+    firebase.firestore.FieldValue.serverTimestamp()
 });
-});
+
 
 
 
@@ -1706,6 +1714,12 @@ async function abrirSalaoAdmin(id) {
 
 const dadosSalao = doc.data();
 
+document.getElementById("layoutSalao").value =
+  dadosSalao.layout === "beleza"
+    ? "beleza"
+    : "barbearia";
+
+
 document.getElementById("whatsappResponsavel").value =
   dadosSalao.whatsappResponsavel || "";
 
@@ -1888,12 +1902,20 @@ async function salvarAssinatura(evento) {
   botao.disabled = true;
 
   try {
-    await referenciaSalao(salaoAdminId).update({
-      whatsappResponsavel: whatsapp,
-      plano: plano,
-      vencimentoPlano: vencimento,
-      atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
-    });
+
+await referenciaSalao(salaoAdminId).update({
+  whatsappResponsavel: whatsapp,
+
+  plano: plano,
+  vencimentoPlano: vencimento,
+
+  layout:
+    document.getElementById("layoutSalao").value,
+
+  atualizadoEm:
+    firebase.firestore.FieldValue.serverTimestamp()
+});
+
 
     alert("Informações do salão atualizadas!");
 

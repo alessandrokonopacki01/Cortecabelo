@@ -40,6 +40,23 @@
           <input id="whatsappSalao" type="tel" placeholder="(42) 99999-9999" maxlength="20" required>
         </div>
 
+<div>
+  <label for="layoutNovo">
+    Layout do estabelecimento
+  </label>
+
+  <select id="layoutNovo" required>
+    <option value="barbearia">
+      Barbearia — Preto e dourado
+    </option>
+
+    <option value="beleza">
+      Beleza e estética — Rosé
+    </option>
+  </select>
+</div>
+
+
         <button type="submit">Cadastrar salão</button>
       </form>
       <p class="ajuda">Cada salão tem um link exclusivo. O identificador não pode ser alterado depois.</p>
@@ -77,6 +94,23 @@
           <label for="vencimentoSalao">Data de vencimento</label>
           <input id="vencimentoSalao" type="date" required>
         </div>
+
+<div>
+  <label for="layoutSalao">
+    Layout do estabelecimento
+  </label>
+
+  <select id="layoutSalao" required>
+    <option value="barbearia">
+      Barbearia — Preto e dourado
+    </option>
+
+    <option value="beleza">
+      Beleza e estética — Rosé
+    </option>
+  </select>
+</div>
+
 
         <button type="submit">Salvar informações</button>
       </form>
@@ -119,6 +153,7 @@
   <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
   <script src="script.js"></script>
+  <script src="layout-estabelecimento.js"></script>
 </body>
 
 </html>

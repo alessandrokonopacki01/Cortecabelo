@@ -1,0 +1,123 @@
+
+/* Layout — Beleza e Estética */
+
+:root {
+  --ouro: #e5a1bd;
+  --ouro-escuro: #c880a2;
+  --fundo: #241923;
+  --cartao: #392b38;
+  --texto: #fff7fa;
+  --suave: #ddc7d3;
+}
+
+body {
+  color: var(--texto);
+
+  background:
+    radial-gradient(
+      ellipse at 15% 20%,
+      rgba(202, 119, 160, 0.28),
+      transparent 50%
+    ),
+    radial-gradient(
+      ellipse at 85% 80%,
+      rgba(131, 76, 125, 0.35),
+      transparent 55%
+    ),
+    linear-gradient(
+      140deg,
+      #271923,
+      #4b3044,
+      #211720
+    );
+
+  background-attachment: fixed;
+}
+
+.container {
+  background: rgba(43, 30, 42, 0.96);
+  border: 1px solid rgba(229, 161, 189, 0.35);
+  border-radius: 22px;
+
+  box-shadow:
+    0 14px 42px rgba(12, 5, 12, 0.45);
+}
+
+h1,
+h2,
+.kicker {
+  color: var(--ouro);
+}
+
+h1 {
+  letter-spacing: 0.02em;
+}
+
+.logo {
+  filter: drop-shadow(
+    0 0 18px rgba(229, 161, 189, 0.3)
+  );
+}
+
+.card {
+  background: #392b38;
+  border-left-color: var(--ouro);
+}
+
+input,
+select,
+textarea {
+  background: #392b38;
+  color: #fff;
+  border-color: #715468;
+}
+
+input:focus,
+select:focus {
+  outline-color: var(--ouro);
+}
+
+button:not(.btn-secundario):not(.btn-perigo) {
+  background: var(--ouro);
+  color: #261421;
+}
+
+button:not(.btn-secundario):not(.btn-perigo):hover {
+  background: var(--ouro-escuro);
+}
+
+.horario-btn {
+  background: #493547 !important;
+  border-color: #765669 !important;
+  color: #fff !important;
+}
+
+.horario-btn.selected {
+  background: var(--ouro) !important;
+  color: #261421 !important;
+}
+
+.horario-btn.ocupado {
+  opacity: 0.5;
+}
+
+.painel-assinatura,
+.painel-notificacoes,
+.hc-painel {
+  background: #342534;
+  border-color: var(--ouro);
+}
+
+.painel-assinatura h3,
+.painel-notificacoes h3,
+.hc-resumo {
+  color: var(--ouro);
+}
+
+.botao-suporte {
+  background: #935176;
+}
+
+.botao-suporte:hover {
+  background: #a96086;
+}
