@@ -1364,14 +1364,13 @@ tx.set(ref, {
   vencimentoPlano: dataVencimento,
   ativo: true,
 
-  criadoEm:
+ criadoEm:
     firebase.firestore.FieldValue.serverTimestamp()
-});
+}); // Fecha o tx.set()
 
+}); // Fecha o db.runTransaction()
 
-
-
-    document.getElementById("formSalao").reset();
+document.getElementById("formSalao").reset();
 
     alert("Barbearia cadastrada!");
 
