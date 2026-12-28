@@ -408,7 +408,7 @@
             ),
 
             servicos: obterServicos(
-                $("servicosIdentidade").value.split("\\n")
+                $("servicosIdentidade").value.split("\n")
             )
         };
     }
@@ -458,7 +458,7 @@
         );
 
         $("servicosIdentidade").value =
-            visual.servicos.join("\\n");
+            visual.servicos.join("\n");
 
         atualizarPrevia();
     }
@@ -471,7 +471,7 @@
 
         secao.className = "editor-identidade";
 
-        secao.innerHTML = \`
+        secao.innerHTML = `
 
             <h3>Personalização do estabelecimento</h3>
 
@@ -591,7 +591,7 @@
 
             </form>
 
-        \`;
+        `;
 
         $("linksSalao").after(secao);
 
