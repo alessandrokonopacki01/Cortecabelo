@@ -417,7 +417,7 @@ async function carregarBarbeirosCliente() {
   barbeirosAtuais.clear();
 
   seletor.replaceChildren(
-    new Option("Escolha seu barbeiro", "")
+    new Option("Por quem será atendido(a)?", "")
   );
 
   snapshot.forEach(doc => {
