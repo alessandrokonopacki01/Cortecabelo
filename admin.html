@@ -45,15 +45,25 @@
     Layout do estabelecimento
   </label>
 
-  <select id="layoutNovo" required>
+<select id="layoutNovo" required>
+
     <option value="barbearia">
-      Barbearia — Preto e dourado
+        Barbearia
     </option>
 
     <option value="beleza">
-      Beleza e estética — Rosé
+        Salão de beleza
     </option>
-  </select>
+
+    <option value="maquiagem">
+        Studio de maquiagem
+    </option>
+
+    <option value="unhas">
+        Studio de unhas
+    </option>
+
+</select>
 </div>
 
 
@@ -152,8 +162,8 @@
   </main>
   <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <script src="layout-estabelecimento.js"></script>
   <script src="script.js"></script>
-  <script src="layout-estabelecimento.js"></script>
 </body>
 
 </html>

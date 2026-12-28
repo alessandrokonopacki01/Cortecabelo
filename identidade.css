@@ -1,0 +1,196 @@
+/* IDENTIDADE VISUAL PERSONALIZADA */
+
+body.identidade-ativa {
+    color: var(--texto);
+    background-color: var(--fundo);
+    background-image: var(--imagem-fundo);
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+
+body.identidade-ativa[data-tem-fundo="sim"] {
+    background-image:
+        linear-gradient(#0008, #000a),
+        var(--imagem-fundo);
+}
+
+body.identidade-ativa .container {
+    background: var(--painel-personalizado);
+    border-color: var(--ouro);
+}
+
+body.identidade-ativa .logo {
+    width: 115px;
+    height: 115px;
+    object-fit: contain;
+    filter: none;
+}
+
+body.identidade-ativa h1,
+body.identidade-ativa h2,
+body.identidade-ativa .kicker,
+body.identidade-ativa .link-discreto {
+    color: var(--ouro);
+}
+
+body.identidade-ativa input,
+body.identidade-ativa select,
+body.identidade-ativa textarea {
+    background: var(--cartao);
+    color: var(--texto-campo);
+    border-color: var(--ouro);
+}
+
+body.identidade-ativa input::placeholder {
+    color: var(--texto-campo);
+    opacity: .7;
+}
+
+body.identidade-ativa button:not(.btn-secundario):not(.btn-perigo):not(.horario-btn):not(.hc-remover):not(.hc-adicionar) {
+    background: var(--ouro);
+    color: var(--texto-botao);
+}
+
+body.identidade-ativa .horario-btn {
+    background: var(--cartao);
+    color: var(--texto-campo);
+}
+
+body.identidade-ativa .horario-btn.selected {
+    background: var(--ouro);
+    color: var(--texto-botao);
+}
+
+body.identidade-ativa .horario-btn.ocupado {
+    opacity: .45;
+}
+
+body.identidade-ativa .card,
+body.identidade-ativa .painel-assinatura,
+body.identidade-ativa .painel-notificacoes,
+body.identidade-ativa .hc-painel {
+    background: var(--cartao);
+    color: var(--texto-campo);
+    border-color: var(--ouro);
+}
+
+body.identidade-ativa .painel-assinatura p,
+body.identidade-ativa .painel-notificacoes p,
+body.identidade-ativa .hc-painel p {
+    color: var(--texto-campo);
+}
+
+body.identidade-ativa .hc-resumo,
+body.identidade-ativa .painel-assinatura h3,
+body.identidade-ativa .painel-notificacoes h3 {
+    color: var(--ouro);
+}
+
+/* EDITOR ADMINISTRATIVO */
+
+.editor-identidade {
+    margin: 24px 0;
+    padding: 20px;
+    background: #222;
+    border: 1px solid #555;
+    border-radius: 12px;
+}
+
+.editor-identidade h3 {
+    margin-top: 0;
+    color: #d4af37;
+}
+
+.grade-identidade {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+
+.grade-cores {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.grade-cores input[type="color"] {
+    padding: 5px;
+    height: 48px;
+    cursor: pointer;
+}
+
+.editor-identidade textarea {
+    width: 100%;
+    background: #292929;
+    color: white;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #555;
+    line-height: 1.6;
+    resize: vertical;
+}
+
+#btnUsarModelo {
+    margin-top: 10px;
+}
+
+#previaIdentidade {
+    min-height: 300px;
+    padding: 20px;
+    border-radius: 15px;
+    background-color: var(--fundo);
+    background-image: var(--imagem-fundo);
+    background-position: center;
+    background-size: cover;
+    display: grid;
+    place-items: center;
+}
+
+.previa-painel {
+    width: 100%;
+    max-width: 280px;
+    background: var(--painel-personalizado);
+    color: var(--texto);
+    padding: 20px;
+    border-radius: 14px;
+    border: 1px solid var(--ouro);
+}
+
+.previa-painel img {
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto 15px;
+}
+
+.previa-painel h3,
+.previa-painel small {
+    color: var(--ouro);
+}
+
+#previaServico {
+    background: var(--cartao);
+    color: var(--texto-campo);
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+.previa-botao {
+    background: var(--ouro);
+    color: var(--texto-botao);
+    padding: 12px;
+    border-radius: 8px;
+    text-align: center;
+    font-weight: bold;
+}
+
+@media (max-width: 650px) {
+
+    .grade-identidade {
+        grid-template-columns: 1fr;
+    }
+
+}

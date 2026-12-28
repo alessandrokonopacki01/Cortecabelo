@@ -271,6 +271,7 @@ function vigiarVencimento(salao) {
       }
 
       salaoAtual = dadosAtualizados;
+      window.IdentidadeSalao?.aplicar(salaoAtual);
 
       if (pagina === "barbeiro") {
         mostrarAssinaturaBarbeiro(salaoAtual);
@@ -368,7 +369,9 @@ async function iniciarCliente() {
 
   try {
     salaoAtual = await verificarSalao(slugNaUrl);
-    window.configurarPwaSalao?.(salaoAtual);
+window.IdentidadeSalao?.aplicar(salaoAtual);
+
+window.configurarPwaSalao?.(salaoAtual);
     vigiarVencimento(salaoAtual);
 
     document.title = `Agendamento | ${salaoAtual.nome}`;
@@ -651,15 +654,16 @@ async function salvarAgendamento(evento) {
   const dia = document.getElementById("data").value;
   const hora = document.getElementById("horaSelecionada").value;
 
-  if (
+if (
     !salaoAtual ||
     !barbeiro ||
     !nome ||
+    !servico ||
     whatsapp.length < 10 ||
     whatsapp.length > 13 ||
     !dia ||
     !hora
-  ) {
+) {
     alert(
       "Preencha os dados, confira o WhatsApp " +
       "e selecione um horário."
@@ -802,7 +806,9 @@ async function iniciarLogin() {
 
   try {
     salaoAtual = await verificarSalao(slugNaUrl);
-    window.configurarPwaSalao?.(salaoAtual);
+window.IdentidadeSalao?.aplicar(salaoAtual);
+
+window.configurarPwaSalao?.(salaoAtual);
     vigiarVencimento(salaoAtual);
 
     texto("tituloLogin", salaoAtual.nome);
@@ -991,6 +997,8 @@ async function iniciarAgenda() {
 
   try {
 salaoAtual = await verificarSalao(sessaoAtual.salaoId);
+window.IdentidadeSalao?.aplicar(salaoAtual);
+
 window.configurarPwaSalao?.(salaoAtual);
 mostrarAssinaturaBarbeiro(salaoAtual);
 vigiarVencimento(salaoAtual);
@@ -1713,10 +1721,9 @@ async function abrirSalaoAdmin(id) {
 
 const dadosSalao = doc.data();
 
-document.getElementById("layoutSalao").value =
-  dadosSalao.layout === "beleza"
-    ? "beleza"
-    : "barbearia";
+if (salaoAdminId !== id) return;
+
+window.IdentidadeSalao.editar(id, dadosSalao);
 
 
 document.getElementById("whatsappResponsavel").value =
@@ -1908,8 +1915,7 @@ await referenciaSalao(salaoAdminId).update({
   plano: plano,
   vencimentoPlano: vencimento,
 
-  layout:
-    document.getElementById("layoutSalao").value,
+
 
   atualizadoEm:
     firebase.firestore.FieldValue.serverTimestamp()

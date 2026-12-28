@@ -1,0 +1,14 @@
+{
+  "logos": [
+    {
+      "nome": "Logo original",
+      "arquivo": "img/logo.png"
+    }
+  ],
+  "fundos": [
+    {
+      "nome": "Fundo original",
+      "arquivo": "img/fundo.png"
+    }
+  ]
+}

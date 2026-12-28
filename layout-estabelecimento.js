@@ -1,176 +1,755 @@
+(() => {
 
-/*
- * CorteCabelo — Layout por estabelecimento
- *
- * Lê a preferência salva no Firestore.
- * Não modifica agendamentos ou assinaturas.
- */
+    "use strict";
 
-(function () {
-  "use strict";
+    const MODELOS = {
 
-  const MODELOS = {
-    barbearia: "/layouts/barbearia.css",
-    beleza: "/layouts/beleza.css"
-  };
+        barbearia: {
 
-  const TIPO = {
-    barbearia: "Barbearia",
-    beleza: "Beleza e estética"
-  };
+            primaria: "#d4af37",
+            fundo: "#111111",
+            painel: "#1c1c1c",
+            campos: "#2a2a2a",
 
-  function obterSalaoId() {
-    const params = new URLSearchParams(
-      window.location.search
-    );
+            logo: "img/logo.png",
+            imagemFundo: "img/fundo.png",
 
-    const slug = params.get("b");
+            servicos: [
+                "Corte",
+                "Corte + Barba",
+                "Corte + Barba + Sobrancelha"
+            ]
+        },
 
-    if (slug) return slug;
+        beleza: {
 
-    // Quando o profissional entra pelo PWA,
-    // tenta recuperar o salão de sua sessão.
-    if (document.body.dataset.page === "barbeiro") {
-      try {
-        const sessao = JSON.parse(
-          localStorage.getItem(
-            "cortecabelo_barbeiro_v2"
-          ) || "null"
+            primaria: "#e5a1bd",
+            fundo: "#241923",
+            painel: "#2b1e2a",
+            campos: "#392b38",
+
+            logo: "nenhuma",
+            imagemFundo: "nenhuma",
+
+            servicos: [
+                "Corte",
+                "Escova",
+                "Coloração",
+                "Hidratação"
+            ]
+        },
+
+        maquiagem: {
+
+            primaria: "#a35573",
+            fundo: "#f0dce1",
+            painel: "#fff8f9",
+            campos: "#f8e6eb",
+
+            logo: "nenhuma",
+            imagemFundo: "nenhuma",
+
+            servicos: [
+                "Maquiagem social",
+                "Maquiagem para eventos",
+                "Maquiagem e penteado"
+            ]
+        },
+
+        unhas: {
+
+            primaria: "#8b5b86",
+            fundo: "#eadce8",
+            painel: "#fff9ff",
+            campos: "#f3e8f3",
+
+            logo: "nenhuma",
+            imagemFundo: "nenhuma",
+
+            servicos: [
+                "Manicure",
+                "Pedicure",
+                "Esmaltação em gel",
+                "Alongamento de unhas"
+            ]
+        }
+
+    };
+
+    const $ = id => document.getElementById(id);
+
+    const css = document.createElement("link");
+
+    css.rel = "stylesheet";
+    css.href = "identidade.css";
+
+    document.head.appendChild(css);
+
+    let catalogoPromise;
+
+    let estabelecimentoEditor = null;
+
+    function modeloValido(layout) {
+
+        return Object.hasOwn(MODELOS, layout)
+            ? layout
+            : "barbearia";
+    }
+
+    function corValida(cor, padrao) {
+
+        return /^#[0-9a-f]{6}$/i.test(cor || "")
+            ? cor
+            : padrao;
+    }
+
+    function imagemValida(arquivo, padrao = "nenhuma") {
+
+        if (arquivo === "nenhuma") return arquivo;
+
+        if (
+            typeof arquivo === "string" &&
+            /^img\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.(png|jpg|jpeg|webp)$/i.test(arquivo)
+        ) {
+            return arquivo;
+        }
+
+        return padrao;
+    }
+
+    function obterServicos(lista) {
+
+        if (!Array.isArray(lista)) return [];
+
+        return [...new Set(
+
+            lista
+                .filter(s => typeof s === "string")
+                .map(s => s.trim().slice(0, 100))
+                .filter(Boolean)
+
+        )].slice(0, 40);
+    }
+
+    function normalizar(salao) {
+
+        const layout = modeloValido(salao.layout);
+
+        const padrao = MODELOS[layout];
+
+        const visual = salao.identidade || {};
+
+        const servicos = obterServicos(salao.servicos);
+
+        return {
+
+            layout,
+
+            primaria: corValida(visual.primaria, padrao.primaria),
+
+            fundo: corValida(visual.fundo, padrao.fundo),
+
+            painel: corValida(visual.painel, padrao.painel),
+
+            campos: corValida(visual.campos, padrao.campos),
+
+            logo: imagemValida(visual.logo, padrao.logo),
+
+            imagemFundo: imagemValida(
+                visual.imagemFundo,
+                padrao.imagemFundo
+            ),
+
+            servicos: servicos.length
+                ? servicos
+                : [...padrao.servicos]
+        };
+    }
+
+    function textoContraste(hex) {
+
+        const canais = hex.slice(1).match(/.{2}/g).map(v => {
+
+            const n = parseInt(v, 16) / 255;
+
+            return n <= 0.04045
+                ? n / 12.92
+                : ((n + 0.055) / 1.055) ** 2.4;
+        });
+
+        const luminancia =
+            canais[0] * 0.2126 +
+            canais[1] * 0.7152 +
+            canais[2] * 0.0722;
+
+        return luminancia > 0.179
+            ? "#000000"
+            : "#ffffff";
+    }
+
+    function aplicarCores(elemento, visual) {
+
+        const estilo = elemento.style;
+
+        estilo.setProperty("--ouro", visual.primaria);
+        estilo.setProperty("--ouro-escuro", visual.primaria);
+
+        estilo.setProperty("--fundo", visual.fundo);
+
+        estilo.setProperty("--painel-personalizado", visual.painel);
+
+        estilo.setProperty("--cartao", visual.campos);
+
+        estilo.setProperty("--texto", textoContraste(visual.painel));
+
+        estilo.setProperty("--suave", textoContraste(visual.painel));
+
+        estilo.setProperty(
+            "--texto-botao",
+            textoContraste(visual.primaria)
         );
 
-        return sessao?.salaoId || null;
-      } catch {
-        return null;
-      }
+        estilo.setProperty(
+            "--texto-campo",
+            textoContraste(visual.campos)
+        );
+
+        estilo.setProperty(
+            "--imagem-fundo",
+            visual.imagemFundo === "nenhuma"
+                ? "none"
+                : 'url("' + visual.imagemFundo + '")'
+        );
+
+        elemento.dataset.temFundo =
+            visual.imagemFundo !== "nenhuma" ? "sim" : "nao";
     }
 
-    return null;
-  }
+    function aplicarLogo(img, caminho, nome) {
 
-  function trocarTexto(id, texto) {
-    const elemento = document.getElementById(id);
+        if (!img) return;
 
-    if (elemento) {
-      elemento.textContent = texto;
-    }
-  }
+        if (caminho === "nenhuma") {
 
-  function aplicarTextos(layout) {
-    const beleza = layout === "beleza";
+            img.hidden = true;
+            img.removeAttribute("src");
 
-    const rotuloProfissional =
-      document.querySelector(
-        'label[for="barbeiro"]'
-      );
+            return;
+        }
 
-    if (rotuloProfissional) {
-      rotuloProfissional.textContent = beleza
-        ? "Escolha seu profissional"
-        : "Escolha seu barbeiro";
-    }
+        img.alt = "Logo de " + (nome || "estabelecimento");
 
-    const linkProfissional =
-      document.getElementById("linkProfissional");
+        img.onerror = () => {
+            img.hidden = true;
+        };
 
-    if (linkProfissional) {
-      linkProfissional.textContent = beleza
-        ? "Sou profissional · acessar minha agenda"
-        : "Sou barbeiro · acessar minha agenda";
+        img.onload = () => {
+            img.hidden = false;
+        };
+
+        img.src = caminho;
+        img.hidden = false;
     }
 
-    if (beleza) {
-      document.title = document.title.replace(
-        /Barbearia|Barbeiro/gi,
-        "Estabelecimento"
-      );
+    function aplicar(salao) {
+
+        if (!salao || document.body.dataset.page === "admin") {
+            return;
+        }
+
+        const visual = normalizar(salao);
+
+        document.body.classList.add("identidade-ativa");
+
+        document.body.dataset.layout = visual.layout;
+
+        aplicarCores(document.body, visual);
+
+        const main = document.querySelector("main.container");
+
+        if (main) {
+
+            let img = main.querySelector(".logo");
+
+            if (!img) {
+
+                img = document.createElement("img");
+                img.className = "logo";
+
+                main.prepend(img);
+            }
+
+            aplicarLogo(img, visual.logo, salao.nome);
+        }
+
+        const seletor = $("servico");
+
+        if (seletor) {
+
+            const anterior = seletor.value;
+
+            seletor.replaceChildren(
+                new Option("Escolha o serviço", "")
+            );
+
+            visual.servicos.forEach(servico => {
+
+                seletor.add(
+                    new Option(servico, servico)
+                );
+
+            });
+
+            if (visual.servicos.includes(anterior)) {
+
+                seletor.value = anterior;
+            }
+        }
+
+        const rotulo = document.querySelector(
+            'label[for="barbeiro"]'
+        );
+
+        if (rotulo) {
+
+            rotulo.textContent = visual.layout === "barbearia"
+                ? "Escolha seu barbeiro"
+                : "Escolha seu profissional";
+        }
+
+        const link = $("linkProfissional");
+
+        if (link) {
+
+            link.textContent =
+                "Sou profissional · acessar minha agenda";
+        }
+
+        window.layoutAtualEstabelecimento = visual.layout;
     }
-  }
 
-  function aplicarLayout(layout) {
-    const escolhido = MODELOS[layout]
-      ? layout
-      : "barbearia";
+    async function carregarCatalogo() {
 
-    const anterior = document.getElementById(
-      "cssLayoutEstabelecimento"
-    );
+        if (!catalogoPromise) {
 
-    if (anterior) {
-      anterior.remove();
+            catalogoPromise = fetch(
+                "img/identidades/catalogo.json",
+                { cache: "no-cache" }
+            )
+                .then(res => {
+
+                    if (!res.ok) throw new Error();
+
+                    return res.json();
+                })
+                .catch(() => ({
+
+                    logos: [{
+                        nome: "Logo original",
+                        arquivo: "img/logo.png"
+                    }],
+
+                    fundos: [{
+                        nome: "Fundo original",
+                        arquivo: "img/fundo.png"
+                    }]
+
+                }));
+        }
+
+        return catalogoPromise;
     }
 
-    const link = document.createElement("link");
+    function preencherSelect(select, itens, atual, texto) {
 
-    link.id = "cssLayoutEstabelecimento";
-    link.rel = "stylesheet";
-    link.href = MODELOS[escolhido];
+        select.replaceChildren(
+            new Option(texto, "nenhuma")
+        );
 
-    document.head.appendChild(link);
+        for (const item of itens || []) {
 
-    document.documentElement.dataset.layout =
-      escolhido;
+            const arquivo = imagemValida(item.arquivo);
 
-    document.body.dataset.layout = escolhido;
+            if (arquivo === "nenhuma") continue;
 
-    aplicarTextos(escolhido);
+            select.add(
+                new Option(item.nome || arquivo, arquivo)
+            );
+        }
 
-    // Disponibiliza a configuração às outras
-    // funcionalidades, sem sobrescrevê-las.
-    window.layoutAtualEstabelecimento = escolhido;
-  }
+        if (
+            atual !== "nenhuma" &&
+            !Array.from(select.options).some(o => o.value === atual)
+        ) {
+            select.add(new Option(atual, atual));
+        }
 
-  async function iniciar() {
-    const salaoId = obterSalaoId();
-
-    if (
-      !salaoId ||
-      !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(salaoId) ||
-      salaoId.length > 45
-    ) {
-      aplicarLayout("barbearia");
-      return;
+        select.value = atual;
     }
 
-    try {
-      const snapshot = await firebase
-        .firestore()
-        .collection("saloes")
-        .doc(salaoId)
-        .get();
+    function lerEditor() {
 
-      if (!snapshot.exists) {
-        aplicarLayout("barbearia");
-        return;
-      }
+        return {
 
-      const salao = snapshot.data();
+            layout: modeloValido($("modeloIdentidade").value),
 
-      aplicarLayout(
-        salao.layout || "barbearia"
-      );
+            primaria: $("corPrimaria").value,
 
-      if (salao.nome) {
-        document.title =
-          `${TIPO[salao.layout] || "Agendamento"} | ` +
-          salao.nome;
-      }
+            fundo: $("corFundo").value,
 
-    } catch (erro) {
-      console.error(
-        "Erro ao carregar layout:",
-        erro
-      );
+            painel: $("corPainel").value,
 
-      aplicarLayout("barbearia");
+            campos: $("corCampos").value,
+
+            logo: imagemValida($("logoIdentidade").value),
+
+            imagemFundo: imagemValida(
+                $("fundoIdentidade").value
+            ),
+
+            servicos: obterServicos(
+                $("servicosIdentidade").value.split("\\n")
+            )
+        };
     }
-  }
 
-  if (document.readyState === "loading") {
-    document.addEventListener(
-      "DOMContentLoaded",
-      iniciar
-    );
-  } else {
-    iniciar();
-  }
+    function atualizarPrevia() {
+
+        const visual = lerEditor();
+
+        aplicarCores($("previaIdentidade"), visual);
+
+        aplicarLogo(
+            $("previaLogo"),
+            visual.logo,
+            estabelecimentoEditor?.nome
+        );
+
+        $("previaServico").textContent =
+            visual.servicos[0] || "Escolha um serviço";
+
+        $("previaNome").textContent =
+            estabelecimentoEditor?.nome || "Seu estabelecimento";
+    }
+
+    function preencherEditor(visual) {
+
+        const catalogo = estabelecimentoEditor.catalogo;
+
+        $("modeloIdentidade").value = visual.layout;
+
+        $("corPrimaria").value = visual.primaria;
+        $("corFundo").value = visual.fundo;
+        $("corPainel").value = visual.painel;
+        $("corCampos").value = visual.campos;
+
+        preencherSelect(
+            $("logoIdentidade"),
+            catalogo.logos,
+            visual.logo,
+            "Sem logo"
+        );
+
+        preencherSelect(
+            $("fundoIdentidade"),
+            catalogo.fundos,
+            visual.imagemFundo,
+            "Sem imagem de fundo"
+        );
+
+        $("servicosIdentidade").value =
+            visual.servicos.join("\\n");
+
+        atualizarPrevia();
+    }
+
+    function criarEditor() {
+
+        if ($("formIdentidade")) return;
+
+        const secao = document.createElement("section");
+
+        secao.className = "editor-identidade";
+
+        secao.innerHTML = \`
+
+            <h3>Personalização do estabelecimento</h3>
+
+            <form id="formIdentidade">
+
+                <div class="grade-identidade">
+
+                    <div>
+
+                        <label>Modelo de negócio</label>
+
+                        <select id="modeloIdentidade">
+
+                            <option value="barbearia">
+                                Barbearia
+                            </option>
+
+                            <option value="beleza">
+                                Salão de beleza
+                            </option>
+
+                            <option value="maquiagem">
+                                Studio de maquiagem
+                            </option>
+
+                            <option value="unhas">
+                                Studio de unhas
+                            </option>
+
+                        </select>
+
+                        <button type="button"
+                                id="btnUsarModelo"
+                                class="btn-secundario">
+
+                            Usar cores e serviços do modelo
+
+                        </button>
+
+                        <label>Logotipo</label>
+
+                        <select id="logoIdentidade"></select>
+
+                        <label>Imagem de fundo</label>
+
+                        <select id="fundoIdentidade"></select>
+
+                        <div class="grade-cores">
+
+                            <div>
+                                <label>Cor principal</label>
+                                <input type="color" id="corPrimaria">
+                            </div>
+
+                            <div>
+                                <label>Cor do fundo</label>
+                                <input type="color" id="corFundo">
+                            </div>
+
+                            <div>
+                                <label>Cor do painel</label>
+                                <input type="color" id="corPainel">
+                            </div>
+
+                            <div>
+                                <label>Cor dos campos</label>
+                                <input type="color" id="corCampos">
+                            </div>
+
+                        </div>
+
+                        <label>Serviços disponíveis (um por linha)</label>
+
+                        <textarea
+                            id="servicosIdentidade"
+                            rows="6"
+                            maxlength="4000">
+                        </textarea>
+
+                    </div>
+
+                    <div>
+
+                        <p>Prévia do estabelecimento</p>
+
+                        <div id="previaIdentidade">
+
+                            <div class="previa-painel">
+
+                                <img id="previaLogo" hidden>
+
+                                <small>AGENDAMENTO ONLINE</small>
+
+                                <h3 id="previaNome"></h3>
+
+                                <p>Serviço</p>
+
+                                <div id="previaServico"></div>
+
+                                <div class="previa-botao">
+                                    Confirmar agendamento
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <button type="submit" id="btnSalvarIdentidade">
+                    Salvar identidade visual
+                </button>
+
+                <p id="statusIdentidade" role="status"></p>
+
+            </form>
+
+        \`;
+
+        $("linksSalao").after(secao);
+
+        $("formIdentidade").addEventListener(
+            "input",
+            atualizarPrevia
+        );
+
+        $("formIdentidade").addEventListener(
+            "change",
+            atualizarPrevia
+        );
+
+        $("btnUsarModelo").onclick = () => {
+
+            const layout = $("modeloIdentidade").value;
+
+            preencherEditor(
+                normalizar({ layout })
+            );
+        };
+
+        $("formIdentidade").onsubmit = async evento => {
+
+            evento.preventDefault();
+
+            const atual = estabelecimentoEditor;
+
+            if (
+                !atual ||
+                atual.carregando ||
+                !window.adminLiberado ||
+                salaoAdminId !== atual.id
+            ) {
+                return;
+            }
+
+            const visual = lerEditor();
+
+            if (!visual.servicos.length) {
+
+                $("statusIdentidade").textContent =
+                    "Informe pelo menos um serviço.";
+
+                return;
+            }
+
+            $("btnSalvarIdentidade").disabled = true;
+
+            try {
+
+                await firebase.firestore()
+                    .collection("saloes")
+                    .doc(atual.id)
+                    .update({
+
+                        layout: visual.layout,
+
+                        identidade: {
+
+                            primaria: visual.primaria,
+
+                            fundo: visual.fundo,
+
+                            painel: visual.painel,
+
+                            campos: visual.campos,
+
+                            logo: visual.logo,
+
+                            imagemFundo: visual.imagemFundo
+
+                        },
+
+                        servicos: visual.servicos
+
+                    });
+
+                if (estabelecimentoEditor === atual) {
+
+                    $("statusIdentidade").textContent =
+                        "Personalização salva com sucesso!";
+                }
+
+            } catch (erro) {
+
+                console.error(erro);
+
+                if (estabelecimentoEditor === atual) {
+
+                    $("statusIdentidade").textContent =
+                        "Erro ao salvar a personalização.";
+                }
+
+            } finally {
+
+                if (estabelecimentoEditor === atual) {
+
+                    $("btnSalvarIdentidade").disabled = false;
+                }
+            }
+        };
+    }
+
+    async function editar(id, salao) {
+
+        criarEditor();
+
+        const atual = {
+
+            id,
+
+            nome: salao.nome,
+
+            catalogo: {
+                logos: [],
+                fundos: []
+            },
+
+            carregando: true
+
+        };
+
+        estabelecimentoEditor = atual;
+
+        $("btnSalvarIdentidade").disabled = true;
+
+        $("statusIdentidade").textContent =
+            "Carregando imagens...";
+
+        preencherEditor(normalizar(salao));
+
+        const catalogo = await carregarCatalogo();
+
+        if (
+            estabelecimentoEditor !== atual ||
+            salaoAdminId !== id
+        ) {
+            return;
+        }
+
+        atual.catalogo = catalogo;
+
+        atual.carregando = false;
+
+        preencherEditor(normalizar(salao));
+
+        $("btnSalvarIdentidade").disabled = false;
+
+        $("statusIdentidade").textContent = "";
+    }
+
+    window.IdentidadeSalao = {
+
+        aplicar,
+
+        editar
+
+    };
+
 })();
